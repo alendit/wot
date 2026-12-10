@@ -140,9 +140,9 @@ parser backend.
 
 Tree-sitter-backed code parsing lives in `src/parsers/tree_sitter_code.rs` and
 covers Rust, TypeScript/JavaScript, Go, C/C++, Java, Kotlin, C#, shell, Clojure,
-and Emacs Lisp. It extracts high-value syntactic declarations such as imports,
-exports, modules, classes, functions, methods, types, shell functions, and Lisp
-forms.
+Emacs Lisp, and Scheme. It extracts declarations such as imports, exports,
+modules, classes, functions, methods, types, shell functions, and Lisp forms.
+Scheme walks declaration scopes and skips quoted data and macro templates.
 
 Structured and document parsers live in dedicated modules for Markdown, Org mode,
 Python, JSON, YAML, TOML, INI, dotenv, XML, HCL/Terraform,

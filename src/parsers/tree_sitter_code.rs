@@ -5,6 +5,8 @@ use tree_sitter::{Language as TreeSitterLanguage, Node, Parser};
 use crate::error::{Error, Result};
 use crate::model::{Language, NodeKind, Outline, OutlineNode, SourceRange};
 
+mod scheme;
+
 pub fn parse(path: &Path, source: &str, language: Language, max_depth: usize) -> Result<Outline> {
     let mut parser = Parser::new();
     parser
@@ -18,10 +20,16 @@ pub fn parse(path: &Path, source: &str, language: Language, max_depth: usize) ->
         message: "tree-sitter parser failed".into(),
     })?;
 
+    let root = tree.root_node();
+    let nodes = match language {
+        Language::Scheme => scheme::extract(root, source, max_depth),
+        _ => extract_children(root, source, language, 1, max_depth),
+    };
+
     Ok(Outline {
         path: path.to_path_buf(),
         language,
-        nodes: extract_children(tree.root_node(), source, language, 1, max_depth),
+        nodes,
     })
 }
 
@@ -45,6 +53,7 @@ fn tree_sitter_language(path: &Path, language: Language) -> TreeSitterLanguage {
         Language::Shell => tree_sitter_bash::LANGUAGE.into(),
         Language::Clojure => tree_sitter_clojure_orchard::LANGUAGE.into(),
         Language::Elisp => tree_sitter_elisp::LANGUAGE.into(),
+        Language::Scheme => tree_sitter_scheme::LANGUAGE.into(),
         _ => unreachable!("tree-sitter parser called for non-code language"),
     }
 }

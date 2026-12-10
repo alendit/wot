@@ -145,6 +145,52 @@ fn lists_supported_languages_as_markdown_and_json() {
                 .as_array()
                 .unwrap()
                 .contains(&Value::from(".org"))));
+    let scheme = json["languages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|language| language["id"] == "scheme")
+        .unwrap();
+    assert_eq!(
+        scheme["extensions"],
+        serde_json::json!([".scm", ".ss", ".sld", ".sls", ".sps"])
+    );
+}
+
+#[test]
+fn outlines_scheme_from_directories_and_stdin() {
+    let directory = tempdir().unwrap();
+    for extension in ["scm", "ss", "sld", "sls", "sps"] {
+        fs::write(
+            directory.path().join(format!("demo.{extension}")),
+            "(define (run) #t)\n",
+        )
+        .unwrap();
+    }
+    let output = Command::cargo_bin("wot")
+        .unwrap()
+        .args(["--format", "json", "--min-lines", "0"])
+        .arg(directory.path())
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let json: Value = serde_json::from_slice(&output).unwrap();
+    let files = json["files"].as_array().unwrap();
+    assert_eq!(files.len(), 5);
+    for file in files {
+        assert_eq!(file["language"], "scheme");
+        assert_eq!(file["nodes"][0]["label"], "define run");
+    }
+
+    Command::cargo_bin("wot")
+        .unwrap()
+        .args(["--stdin", "--language", "scheme", "--min-lines", "0"])
+        .write_stdin("(define (run) #t)\n")
+        .assert()
+        .success()
+        .stdout("- define run [L1]\n");
 }
 
 #[test]

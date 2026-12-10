@@ -28,6 +28,7 @@ pub enum Language {
     Shell,
     Clojure,
     Elisp,
+    Scheme,
     Org,
 }
 
@@ -66,6 +67,7 @@ impl Language {
             Some("sh" | "bash" | "zsh") => Some(Self::Shell),
             Some("clj" | "cljs" | "cljc" | "bb") => Some(Self::Clojure),
             Some("el") => Some(Self::Elisp),
+            Some("scm" | "ss" | "sld" | "sls" | "sps") => Some(Self::Scheme),
             Some("org") => Some(Self::Org),
             Some("md" | "markdown") => Some(Self::Markdown),
             Some("py") => Some(Self::Python),
@@ -171,6 +173,13 @@ impl Language {
                 language: Self::Elisp,
                 names: &["elisp", "emacs-lisp"],
                 extensions: &[".el"],
+                filenames: &[],
+                backend: "tree-sitter",
+            },
+            LanguageSpec {
+                language: Self::Scheme,
+                names: &["scheme", "scm"],
+                extensions: &[".scm", ".ss", ".sld", ".sls", ".sps"],
                 filenames: &[],
                 backend: "tree-sitter",
             },
@@ -288,6 +297,7 @@ impl fmt::Display for Language {
             Self::Shell => write!(formatter, "shell"),
             Self::Clojure => write!(formatter, "clojure"),
             Self::Elisp => write!(formatter, "elisp"),
+            Self::Scheme => write!(formatter, "scheme"),
             Self::Org => write!(formatter, "org"),
         }
     }

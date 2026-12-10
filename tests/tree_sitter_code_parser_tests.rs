@@ -201,6 +201,101 @@ fn outlines_elisp_definitions() {
 }
 
 #[test]
+fn outlines_scheme_library_declarations_and_respects_depth() {
+    let source = r#"(define-library (example counter)
+  (export make-counter)
+  (import (scheme base))
+  (begin
+    (define initial 0)
+    (define-record-type counter-type
+      (make-counter-type value) counter-type? (value counter-value))
+    (define-syntax inc!
+      (syntax-rules () ((_ x) (set! x (+ x 1)))))
+    (define (make-counter . args)
+      (define step (lambda (x) (+ x 1)))
+      (step initial))))
+"#;
+    let path = Path::new("counter.sld");
+    let outline = parsers::parse_file(path, source, 3).unwrap();
+    assert_eq!(outline.language, Language::Scheme);
+    assert_eq!(outline.nodes.len(), 1);
+    let library = &outline.nodes[0];
+    assert_eq!(library.label, "define-library (example counter)");
+    assert_eq!(library.kind, NodeKind::Module);
+    assert_eq!(library.range.display(), "L1-L12");
+    let members: Vec<_> = library
+        .children
+        .iter()
+        .map(|node| (node.label.as_str(), node.kind))
+        .collect();
+    assert_eq!(
+        members,
+        [
+            ("export", NodeKind::Export),
+            ("import", NodeKind::Import),
+            ("define initial", NodeKind::ConfigKey),
+            ("define-record-type counter-type", NodeKind::Type),
+            ("define-syntax inc!", NodeKind::Function),
+            ("define make-counter", NodeKind::Function),
+        ]
+    );
+    let helper = &library.children[5].children[0];
+    assert_eq!(helper.label, "define step");
+    assert_eq!(helper.kind, NodeKind::Function);
+    assert_eq!(helper.range.display(), "L11");
+
+    let shallow = parsers::parse_file(path, source, 2).unwrap();
+    assert!(shallow.nodes[0].children[5].children.is_empty());
+    assert_eq!(shallow.nodes[0].children.len(), members.len());
+}
+
+#[test]
+fn scheme_ignores_quoted_data_templates_and_comments() {
+    let source = r#"#!r6rs
+(library (example demo (1 0))
+  #;(define ignored 0)
+  #| (define ignored 0) |#
+  '(begin (define ignored 0))
+  (define datum '(define ignored 0))
+  (define-syntax macro (syntax-rules () [(_) (define ignored 0)]))
+  (define ; skip this line comment
+    #;ignored (run!)
+    (display "(define ignored 0)")))
+"#;
+    let outline = parsers::parse_file(Path::new("demo.sls"), source, 3).unwrap();
+    assert_eq!(outline.nodes.len(), 1);
+    assert_eq!(outline.nodes[0].label, "library (example demo (1 0))");
+    let labels: Vec<_> = outline.nodes[0]
+        .children
+        .iter()
+        .map(|node| node.label.as_str())
+        .collect();
+    assert_eq!(
+        labels,
+        ["define datum", "define-syntax macro", "define run!"]
+    );
+    assert!(outline.nodes[0]
+        .children
+        .iter()
+        .all(|node| node.children.is_empty()));
+    assert_eq!(outline.nodes[0].children[2].range.display(), "L8-L10");
+}
+
+#[test]
+fn outlines_interpretable_namespaces() {
+    let source = r#"(namespace geometry
+  (import "namespace:units" inches inches)
+  (define (width part) (inches part)))
+"#;
+    let outline = parsers::parse_file(Path::new("geometry.scm"), source, 3).unwrap();
+    let namespace = &outline.nodes[0];
+    assert_eq!(namespace.label, "namespace geometry");
+    assert_eq!(namespace.kind, NodeKind::Module);
+    assert_eq!(namespace.children[0].kind, NodeKind::Import);
+    assert_eq!(namespace.children[1].label, "define width");
+}
+
+#[test]
 fn respects_max_depth_for_tree_sitter_outlines() {
     let source = "class App {\n  void run() {}\n}\n";
     let outline = parsers::parse_file(Path::new("App.java"), source, 1).unwrap();

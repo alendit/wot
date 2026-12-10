@@ -58,6 +58,7 @@ pub fn parse_source(
         | Language::CSharp
         | Language::Shell
         | Language::Clojure
-        | Language::Elisp => tree_sitter_code::parse(path, source, language, max_depth),
+        | Language::Elisp
+        | Language::Scheme => tree_sitter_code::parse(path, source, language, max_depth),
     }
 }

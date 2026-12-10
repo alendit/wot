@@ -57,4 +57,5 @@ when `rg` has found candidate files but not the relevant sections.
 wot --header src/lib.rs src/model.rs src/renderer.rs
 wot --walk-depth 2 src tests
 wot --max-depth 2 docs/spec.md src/app.tsx
+wot --min-lines 0 lib/example.sld
 ```

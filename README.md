@@ -94,6 +94,7 @@ wot --walk-depth 4 src tests
 wot README.md notes.org src/lib.rs src/main.py data.json config.yaml Cargo.toml Dockerfile
 wot --max-depth 2 docs/spec.md src/app.tsx scripts/build.sh analysis.ipynb
 wot --format json --min-lines 0 src/lib.rs
+wot --min-lines 0 src/main.scm lib/example.sld
 wot --stdin --language python --min-lines 0
 wot --list-supported
 wot setup --claude
@@ -104,11 +105,11 @@ Example output:
 
 ```console
 $ wot --min-lines 0 README.md
-- wot [L1-L122]
-  - Quickstart [L8-L45]
-  - Usage [L46-L106]
-  - Release [L107-L119]
-  - Supported Inputs [L120-L122]
+- wot [L1-L184]
+  - Quickstart [L8-L44]
+  - Usage [L45-L163]
+  - Release [L164-L176]
+  - Supported Inputs [L177-L184]
 ```
 
 By default, `wot` prints recognized files of 40 lines or fewer verbatim. Larger files print compact Markdown outline items such as `- def run [L10-L18]`; pass `--min-lines 0` to force outlines for every file. Same-line JSON sections may include columns such as `L1:C2-L1:C7`.
@@ -175,4 +176,9 @@ OIDC. Configure crates.io to trust this repository and
 
 ## Supported Inputs
 
-Supported inputs include Rust, TypeScript/JavaScript, Go, C/C++, Java, Kotlin, C#, shell, Clojure, Emacs Lisp, Markdown, Org mode, Python, JSON, YAML, TOML, INI, `.env`, XML/SVG/plist, HCL/Terraform, Dockerfile/Containerfile, and Jupyter notebooks. CSV/TSV and NDJSON/JSONL are intentionally not supported yet.
+Supported inputs include Rust, TypeScript/JavaScript, Go, C/C++, Java, Kotlin, C#, shell, Clojure, Emacs Lisp, Scheme, Markdown, Org mode, Python, JSON, YAML, TOML, INI, `.env`, XML/SVG/plist, HCL/Terraform, Dockerfile/Containerfile, and Jupyter notebooks. CSV/TSV and NDJSON/JSONL are intentionally not supported yet.
+
+Scheme outlines recognize `.scm`, `.ss`, `.sld`, `.sls`, and `.sps`. They show
+libraries, Interpretable namespaces, imports, exports, procedures, bindings,
+syntax definitions, and record types. Use `--language scheme` for stdin or an
+extensionless file.

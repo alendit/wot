@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - 2026-12-10
+
+- Add Scheme outlines for `.scm`, `.ss`, `.sld`, `.sls`, and `.sps` files and
+  for stdin with `--language scheme`. Show libraries, Interpretable namespaces,
+  imports, exports, procedures, bindings, syntax definitions, and record types.
+
 ## 0.6.0 - 2026-08-27
 
 - Add a top-level `--version` flag that reports the installed `wot` package
